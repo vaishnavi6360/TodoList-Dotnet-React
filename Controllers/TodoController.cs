@@ -1,0 +1,54 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.VisualBasic;
+using TodoAPI.Data;
+using TodoAPI.DTOs;
+using TodoAPI.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace TodoAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class TodoController : ControllerBase            
+    {
+        private readonly ApplicationDbContext _context;
+
+        public TodoController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateTodo(TodoDto tododto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var todo = new Todo
+            {
+                Title = tododto.Title,
+                Description = tododto.Description,
+                Duedate = tododto.Duedate,
+                Priority = tododto.Priority,
+                Userid = tododto.Userid,
+                Status = false,
+                Createdate = DateTime.Now
+            };
+
+            _context.Todos.Add(todo);
+            await _context.SaveChangesAsync();
+
+
+            return Ok(new
+            {
+                Message = "Todo created successfully",
+                TodoId = todo.TodoId
+
+            });
+
+        }
+    }
+}
