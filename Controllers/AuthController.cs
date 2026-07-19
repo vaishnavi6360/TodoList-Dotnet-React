@@ -3,20 +3,22 @@ using Microsoft.EntityFrameworkCore;
 using TodoAPI.Data;
 using TodoAPI.DTOs;
 using TodoAPI.Models;
+using System.ComponentModel.DataAnnotations;
+
 
 namespace TodoAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthController :ControllerBase
+    public class AuthController : ControllerBase
     {
 
-          private readonly ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context;
 
-            public AuthController(ApplicationDbContext context)
-            {
-                _context = context;
-            }
+        public AuthController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto registerDto)
         {
@@ -54,6 +56,35 @@ namespace TodoAPI.Controllers
             {
                 Message = "User registered successfully.",
                 UserId = user.UserId
+            });
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(LoginDto loginDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Email == loginDto.Email);
+
+            if (user == null)
+            {
+                return Unauthorized("Invalid email or password");
+            }
+
+            if (user.PasswordHash != loginDto.Password)
+            {
+                return Unauthorized("Invalid email or password");
+            }
+
+            return Ok(new
+            {
+                Message = "Login successfull.",
+                Userid = user.UserId,
+                Name = user.Name,
+                Email = user.Email
             });
         }
     }
