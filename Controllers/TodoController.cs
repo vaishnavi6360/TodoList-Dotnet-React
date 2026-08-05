@@ -55,6 +55,32 @@ namespace TodoAPI.Controllers
 
             });
 
+
+
+        }
+
+
+        [HttpGet]
+        public  async Task<ActionResult> GetTodo()
+        {
+            var todos = await _context.Todos.ToListAsync();
+            return Ok(todos);
+        }
+
+        [HttpGet("{id}")]
+
+        public async Task<ActionResult> GetTodobyId(int id)
+        {
+            var todos = await _context.Todos.FindAsync(id);
+
+            if(todos == null)
+            {
+                return NotFound(new
+                {
+                    Message = $"Todo with Id{id} not found"
+                });
+            }
+            return Ok(todos);
         }
     }
 }
