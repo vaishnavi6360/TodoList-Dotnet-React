@@ -4,6 +4,7 @@ using TodoAPI.Data;
 using TodoAPI.DTOs;
 using TodoAPI.Models;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
 
 
 namespace TodoAPI.Controllers
@@ -39,14 +40,13 @@ namespace TodoAPI.Controllers
             var user = new User
             {
                 Name = registerDto.Name,
-                Email = registerDto.Email,
-
-                // For now we are storing the password directly.
-                // Later we'll replace this with password hashing.
-                PasswordHash = registerDto.Password,
+                Email = registerDto.Email,             
 
                 CreatedDate = DateTime.Now
             };
+
+            var passwordHasher = new PasswordHasher<User>();
+            user.PasswordHash = passwordHasher.HashPassword(user, registerDto.Password);
 
             _context.Users.Add(user);
 
@@ -71,12 +71,19 @@ namespace TodoAPI.Controllers
 
             if (user == null)
             {
-                return Unauthorized("Invalid email or password");
+                return Unauthorized("Invalid email");
             }
 
-            if (user.PasswordHash != loginDto.Password)
+            var passwordHasher = new PasswordHasher<User>();
+
+            var result = passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                loginDto.Password);
+
+            if (result == PasswordVerificationResult.Failed)
             {
-                return Unauthorized("Invalid email or password");
+                return BadRequest("Invalid password.");
             }
 
             return Ok(new

@@ -26,6 +26,12 @@ namespace TodoAPI.Controllers
             {
                 return BadRequest(ModelState);
             }
+            var user = await _context.Users.FindAsync(tododto.Userid);
+
+            if (user == null)
+            {
+                return BadRequest("Invalid UserId.");
+            }
 
             var todo = new Todo
             {
