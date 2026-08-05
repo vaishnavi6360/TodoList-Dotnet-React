@@ -82,5 +82,50 @@ namespace TodoAPI.Controllers
             }
             return Ok(todos);
         }
+
+        [HttpPut("{id}")]
+
+        public async Task<ActionResult> UpdateTodo(int id , TodoDto tododto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var todos = await _context.Todos.FindAsync(id); 
+            if(todos == null) 
+            {
+                return NotFound(new
+                {
+                    Message = $"Todo with Id{id} not found"
+                }); 
+            }
+
+            var user  = await _context.Users.FindAsync(tododto.Userid);
+            if (user == null)
+            {
+                return NotFound(new
+                {
+                    Message = $"Userid not found"
+                });
+            }
+
+            todos.Title = tododto.Title;
+            todos.Description = tododto.Description;
+            todos.Priority = tododto.Priority;
+            todos.Userid = tododto.Userid;
+            todos.Duedate = tododto.Duedate;
+            todos.Updateddate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                Message = $"Todo updated successfully"
+            });
+
+
+        }
+        
     }
 }
