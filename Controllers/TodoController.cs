@@ -10,7 +10,7 @@ namespace TodoAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class TodoController : ControllerBase            
+    public class TodoController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
 
@@ -61,7 +61,7 @@ namespace TodoAPI.Controllers
 
 
         [HttpGet]
-        public  async Task<ActionResult> GetTodo()
+        public async Task<ActionResult> GetTodo()
         {
             var todos = await _context.Todos.ToListAsync();
             return Ok(todos);
@@ -73,7 +73,7 @@ namespace TodoAPI.Controllers
         {
             var todos = await _context.Todos.FindAsync(id);
 
-            if(todos == null)
+            if (todos == null)
             {
                 return NotFound(new
                 {
@@ -85,23 +85,23 @@ namespace TodoAPI.Controllers
 
         [HttpPut("{id}")]
 
-        public async Task<ActionResult> UpdateTodo(int id , TodoDto tododto)
+        public async Task<ActionResult> UpdateTodo(int id, TodoDto tododto)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            var todos = await _context.Todos.FindAsync(id); 
-            if(todos == null) 
+            var todos = await _context.Todos.FindAsync(id);
+            if (todos == null)
             {
                 return NotFound(new
                 {
                     Message = $"Todo with Id{id} not found"
-                }); 
+                });
             }
 
-            var user  = await _context.Users.FindAsync(tododto.Userid);
+            var user = await _context.Users.FindAsync(tododto.Userid);
             if (user == null)
             {
                 return NotFound(new
@@ -151,9 +151,31 @@ namespace TodoAPI.Controllers
             {
                 Message = "Todo deleted successfully"
             });
-            
+
+        }
+        [HttpPatch("{id}/complete")]
+        public async Task<IActionResult> MarkTodoAsComplete(int id)
+        {
+            var todo = await _context.Todos.FindAsync(id);
+
+            if (todo == null)
+            {
+                return NotFound(new
+                {
+                    Message = $"Todo with Id {id} not found."
+                });
+            }
+
+            todo.Status = true;
+            todo.Updateddate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                Message = "Todo marked as completed."
+            });
         }
 
-        
     }
 }
