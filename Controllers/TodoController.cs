@@ -126,6 +126,34 @@ namespace TodoAPI.Controllers
 
 
         }
+
+        [HttpDelete("{id}")]
+
+        public async Task<ActionResult> Deletetodo(int id)
+        {
+            var todo = await _context.Todos.FindAsync(id);
+
+            if (todo == null)
+            {
+                return NotFound(new
+                {
+                    Message = $"todo {id} not found"
+                });
+
+
+            }
+
+            _context.Todos.Remove(todo);
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                Message = "Todo deleted successfully"
+            });
+            
+        }
+
         
     }
 }
