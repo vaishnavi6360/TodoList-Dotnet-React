@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TodoAPI.Data;
+using TodoAPI.MiddleWare;
 namespace TodoAPI
 {
     public class Program
@@ -27,6 +28,8 @@ namespace TodoAPI
             }
 
             app.UseHttpsRedirection();
+
+            app.UseMiddleware<ExceptionMiddleware>();
 
             app.UseAuthorization();
 

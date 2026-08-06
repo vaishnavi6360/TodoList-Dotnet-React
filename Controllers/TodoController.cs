@@ -176,6 +176,10 @@ namespace TodoAPI.Controllers
                 Message = "Todo marked as completed."
             });
         }
-
+        [HttpGet("test-exception")]
+        public IActionResult TestException()
+        {
+            throw new Exception("This is a test exception.");
+        }
     }
 }
